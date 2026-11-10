@@ -3,6 +3,7 @@ import 'package:icons_plus/icons_plus.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import '../../Data/Models/shop_data/shop_data.dart';
 import '../../Data/Models/shop_data_info/shop_data_info.dart';
+import '../Component/qr.dart';
 import 'add_shop.dart';
 import 'package:smooth_corner_updated/smooth_corner.dart';
 
@@ -13,6 +14,7 @@ import 'reply_comment_shop.dart';
 
 class MyShopScreen extends StatefulWidget {
   const MyShopScreen({super.key});
+
   static String routeName = '/myShopScreen';
 
   @override
@@ -23,11 +25,9 @@ class _MyShopScreenState extends State<MyShopScreen> {
   int status = 3;
   late ShopData args;
   ShopDataInfo? info;
+
   Future getInfo() async {
-    info = await getFullShopInfo(
-      context: context,
-      code: args.code!,
-    );
+    info = await getFullShopInfo(context: context, code: args.code!);
 
     setState(() {});
   }
@@ -61,6 +61,18 @@ class _MyShopScreenState extends State<MyShopScreen> {
           ),
           centerTitle: true,
           actions: [
+            IconButton(
+              onPressed: () {
+                showQrCode(
+                  context: context,
+                  link: '${Urls.siteUrl}/shop?code=${info!.code}',
+                );
+              },
+              icon: Icon(
+                HeroIcons.qr_code,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
             IconButton(
               onPressed: () {
                 supporting(context);
@@ -97,13 +109,17 @@ class _MyShopScreenState extends State<MyShopScreen> {
                           info != null
                               ? '${Urls.baseUrl}${info!.image?.first.image}'
                               : '${Urls.baseUrl}${args.image?.image}',
-                          errorBuilder: (BuildContext context, Object exception,
-                              StackTrace? stackTrace) {
-                            return Image.asset(
-                              'assets/icon/icon.png',
-                              fit: BoxFit.cover,
-                            );
-                          },
+                          errorBuilder:
+                              (
+                                BuildContext context,
+                                Object exception,
+                                StackTrace? stackTrace,
+                              ) {
+                                return Image.asset(
+                                  'assets/icon/icon.png',
+                                  fit: BoxFit.cover,
+                                );
+                              },
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -148,62 +164,55 @@ class _MyShopScreenState extends State<MyShopScreen> {
                               ),
                         Row(
                           children: [
-                            Text(
-                              'وضعیت : ',
-                              style: TextStyle(
-                                fontSize: 13,
-                              ),
-                            ),
+                            Text('وضعیت : ', style: TextStyle(fontSize: 13)),
                             Container(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
                               decoration: BoxDecoration(
                                 color: args.status!.status == -1
                                     ? Color(0xFFFF616D).withAlpha(50)
                                     : args.status!.status == 1
-                                        ? Color(0xFFFFB37C).withAlpha(50)
-                                        : args.status!.status == 2
-                                            ? Theme.of(context)
-                                                .primaryColor
-                                                .withAlpha(50)
-                                            : args.status!.status == 3
-                                                ? Color(0xFF3AC0A0)
-                                                    .withAlpha(50)
-                                                : Colors.grey.withAlpha(50),
+                                    ? Color(0xFFFFB37C).withAlpha(50)
+                                    : args.status!.status == 2
+                                    ? Theme.of(
+                                        context,
+                                      ).primaryColor.withAlpha(50)
+                                    : args.status!.status == 3
+                                    ? Color(0xFF3AC0A0).withAlpha(50)
+                                    : Colors.grey.withAlpha(50),
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
                                 args.status!.status == -1
                                     ? 'رد شده'
                                     : args.status!.status == 1
-                                        ? 'در حال بررسی'
-                                        : args.status!.status == 2
-                                            ? 'در انتظار پرداخت'
-                                            : args.status!.status == 3
-                                                ? 'تایید شده - ' +
-                                                    (args.isActive!
-                                                        ? 'فعال'
-                                                        : 'غیرفعال')
-                                                : 'نامشخص',
+                                    ? 'در حال بررسی'
+                                    : args.status!.status == 2
+                                    ? 'در انتظار پرداخت'
+                                    : args.status!.status == 3
+                                    ? 'تایید شده - ' +
+                                          (args.isActive! ? 'فعال' : 'غیرفعال')
+                                    : 'نامشخص',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   color: args.status!.status == -1
                                       ? Color(0xFFFF616D)
                                       : args.status!.status == 1
-                                          ? Color(0xFFFFB37C)
-                                          : args.status!.status == 2
-                                              ? Theme.of(context).primaryColor
-                                              : args.status!.status == 3
-                                                  ? Color(0xFF3AC0A0)
-                                                  : Colors.grey,
+                                      ? Color(0xFFFFB37C)
+                                      : args.status!.status == 2
+                                      ? Theme.of(context).primaryColor
+                                      : args.status!.status == 3
+                                      ? Color(0xFF3AC0A0)
+                                      : Colors.grey,
                                 ),
                               ),
                             ),
                           ],
                         ),
                       ],
-                    )
+                    ),
                   ],
                 ),
                 SizedBox(height: 20),
@@ -236,10 +245,7 @@ class _MyShopScreenState extends State<MyShopScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Iconsax.star_bold,
-                                color: Colors.white,
-                              ),
+                              Icon(Iconsax.star_bold, color: Colors.white),
                               SizedBox(width: 5),
                               Text(
                                 'میانگین امتیار : ${info?.avgRating ?? '...'}',
@@ -269,10 +275,7 @@ class _MyShopScreenState extends State<MyShopScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Iconsax.status_up_bold,
-                                color: Colors.white,
-                              ),
+                              Icon(Iconsax.status_up_bold, color: Colors.white),
                               SizedBox(width: 5),
                               Text(
                                 'تعداد بازدیدها: ${info?.nView ?? '...'}',
@@ -306,10 +309,7 @@ class _MyShopScreenState extends State<MyShopScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Iconsax.like_bold,
-                                color: Colors.white,
-                              ),
+                              Icon(Iconsax.like_bold, color: Colors.white),
                               SizedBox(width: 5),
                               Text(
                                 'تعداد نظرات ثبت‌شده: ${info?.nComment ?? '...'} نظر',
@@ -360,8 +360,10 @@ class _MyShopScreenState extends State<MyShopScreen> {
                   ),
                   onTap: () {
                     Navigator.pushNamed(
-                        context, ReplyCommentShopScreen.routeName,
-                        arguments: info);
+                      context,
+                      ReplyCommentShopScreen.routeName,
+                      arguments: info,
+                    );
                   },
                 ),
                 Row(
@@ -381,10 +383,7 @@ class _MyShopScreenState extends State<MyShopScreen> {
                     radius: 25,
                     backgroundColor: Theme.of(context).primaryColor,
                     child: Center(
-                      child: Icon(
-                        Iconsax.shop_bold,
-                        color: Colors.white,
-                      ),
+                      child: Icon(Iconsax.shop_bold, color: Colors.white),
                     ),
                   ),
                   title: Text('مدیریت فروشگاه'),

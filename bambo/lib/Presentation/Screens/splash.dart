@@ -64,7 +64,7 @@ class SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).primaryColor,
+      backgroundColor: Colors.black,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -72,29 +72,21 @@ class SplashScreenState extends State<SplashScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Image.asset(
-                'assets/icon/logo_h_dark.png',
+                'assets/icon/bamboo.png',
                 height: 250,
                 width: 250,
               ),
-              const SizedBox(height: 10),
-              const Text(
-                'نظر بده ، ثمر بده',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              SizedBox(height: 5),
-              const Text(
-                '« پلتفرم یکپارچه نطرسنجی »',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                ),
-              ),
+              // const SizedBox(height: 10),
+              // const Text(
+              //   'با تجربه خرید کن',
+              //   textAlign: TextAlign.center,
+              //   style: TextStyle(
+              //     color: Colors.white,
+              //     fontSize: 22,
+              //     fontWeight: FontWeight.w600,
+              //   ),
+              // ),
+
             ],
           ),
           Column(
@@ -103,7 +95,7 @@ class SplashScreenState extends State<SplashScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 60),
                 child: LoadingAnimationWidget.staggeredDotsWave(
-                  color: Colors.white,
+                  color: Theme.of(context).primaryColor,
                   size: 60,
                 ),
               )

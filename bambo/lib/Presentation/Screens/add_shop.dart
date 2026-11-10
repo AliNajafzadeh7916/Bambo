@@ -14,6 +14,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:location/location.dart';
+import '../../CustomLib/AdvancedDropdown/advanced_dropdown.dart';
 import '../../Data/Models/shop_data/shop_data.dart';
 import '../../Data/Models/sub_category.dart';
 import '../../Data/Models/shop_data_info/phone.dart';
@@ -52,12 +53,14 @@ class _AddShopScreenState extends State<AddShopScreen> {
   int? provinceCode;
   int? cityCode;
   TextEditingController nameController = TextEditingController();
+  TextEditingController searchController = TextEditingController();
   TextEditingController descriptionController = TextEditingController();
   TextEditingController addressController = TextEditingController();
   TextEditingController zipCodeController = TextEditingController();
   TextEditingController titleController = TextEditingController();
   TextEditingController phoneController = TextEditingController();
   List<SubCategory> subCategoriesList = [];
+  ValueKey dropKey = ValueKey(DateTime.now().millisecondsSinceEpoch);
   Key cityDropdownKey = UniqueKey();
   XFile? mainPhoto;
   List<XFile> photos = [];
@@ -83,6 +86,8 @@ class _AddShopScreenState extends State<AddShopScreen> {
     nameController.text = info?.name ?? '';
 
     subCategoriesList = info?.subCategory != null ? info!.subCategory! : [];
+    await Future.delayed(Duration(milliseconds: 200));
+    dropKey = ValueKey(DateTime.now().millisecondsSinceEpoch);
 
     descriptionController.text = info?.description ?? '';
 
@@ -245,12 +250,13 @@ class _AddShopScreenState extends State<AddShopScreen> {
 
                         isActiveSendForm =
                             nameController.text.length >= 2 &&
-                                subCategoriesList.isNotEmpty &&
-                                provinceCode != null &&
-                                cityCode != null &&
-                                addressController.text.length >= 5 &&
-                                (zipCodeController.text.length == 10 || zipCodeController.text.isEmpty) &&
-                                phones.isNotEmpty ;
+                            subCategoriesList.isNotEmpty &&
+                            provinceCode != null &&
+                            cityCode != null &&
+                            addressController.text.length >= 5 &&
+                            (zipCodeController.text.length == 10 ||
+                                zipCodeController.text.isEmpty) &&
+                            phones.isNotEmpty;
                       });
                     },
                   ),
@@ -336,147 +342,78 @@ class _AddShopScreenState extends State<AddShopScreen> {
                         children: [
                           Expanded(
                             child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 15,
-                                vertical: 15,
-                              ),
+                              padding: EdgeInsets.all(10),
                               decoration: BoxDecoration(
                                 color: Color(0XFFF0F3F8),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: Wrap(
+                              child: Stack(
                                 children: [
-                                  Container(
-                                    margin: EdgeInsets.symmetric(horizontal: 5),
-                                    height: 50,
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        DropdownButton(
-                                          padding: EdgeInsets.zero,
-                                          hint: subCategories.isNotEmpty
-                                              ? Row(
-                                                  children: [
-                                                    Text(
-                                                      'انتخاب دسته بندی',
-                                                      style: TextStyle(
-                                                        color: Colors
-                                                            .grey
-                                                            .shade400,
-                                                      ),
-                                                    ),
-                                                    SizedBox(width: 5),
-                                                    Icon(
-                                                      Iconsax
-                                                          .add_circle_outline,
-                                                      size: 20,
-                                                      color:
-                                                          Colors.grey.shade400,
-                                                    ),
-                                                  ],
-                                                )
-                                              : Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    Text(
-                                                      'در حال بارگذاری',
-                                                      style: TextStyle(
-                                                        color: Colors
-                                                            .grey
-                                                            .shade400,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 5),
-                                                    LoadingAnimationWidget.staggeredDotsWave(
-                                                      color:
-                                                          Colors.grey.shade400,
-                                                      size: 30,
-                                                    ),
-                                                  ],
-                                                ),
-                                          icon: Container(),
-                                          underline: Container(),
-                                          items: [
-                                            for (SubCategory subCategory
-                                                in subCategories)
-                                              DropdownMenuItem(
-                                                value: subCategories.indexOf(
-                                                  subCategory,
-                                                ),
-                                                child: Text(
-                                                  ' ${subCategory.name} ',
-                                                ),
-                                              ),
-                                          ],
-                                          onChanged: (value) {
-                                            if (!(subCategoriesList.any(
-                                              (element) =>
-                                                  element.code ==
-                                                  subCategories[value!].code,
-                                            ))) {
-                                              setState(() {
-                                                subCategoriesList.add(
-                                                  subCategories[value!],
-                                                );
-                                              });
-                                            }
-                                          },
-                                        ),
-                                      ],
+                                  AdvancedDropdown(
+                                    searchController: searchController,
+                                    key: dropKey,
+                                    initialValues: List.generate(
+                                      subCategoriesList.length,
+                                      (index) => subCategoriesList[index].name,
+                                    ),
+                                    valueBuilder: (value) {
+                                      return value;
+                                    },
+                                    items: List.generate(
+                                      subCategories.length,
+                                      (index) => subCategories[index],
+                                    ),
+                                    onChanged: (value) {
+                                      subCategoriesList.clear();
+                                      for (var sub in value) {
+                                        subCategoriesList.add(sub);
+                                      }
+                                      dropKey = ValueKey(DateTime.now().millisecondsSinceEpoch);
+
+                                    },
+                                    //decoration: BoxDecoration(),
+                                    isSearch: true,
+                                    labelBuilder: (value) {
+                                      return value.name;
+                                    },
+                                    maxSelection: 5,
+                                    isMultiSelect: true,
+                                    hintText: subCategories.isNotEmpty
+                                        ? 'انتخاب دسته بندی'
+                                        : '',
+                                    hintStyle: TextStyle(
+                                      color: Colors.grey.shade400,
+                                    ),
+                                    chipColor: Theme.of(context).primaryColor,
+                                    chipRemoveIconColor: Colors.white,
+                                    chipTextColor: Colors.white,
+                                    decoration: BoxDecoration(
+                                      color: Colors.transparent,
+                                    ),
+                                    itemTextStyle: TextStyle(fontSize: 16),
+                                    icon: Icon(
+                                      Iconsax.arrow_down_1_outline,
+                                      color: Colors.grey.shade400,
                                     ),
                                   ),
-                                  for (SubCategory subCategory
-                                      in subCategoriesList)
-                                    Container(
-                                      margin: EdgeInsets.symmetric(
-                                        horizontal: 5,
-                                        vertical: 5,
-                                      ),
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 5,
-                                      ),
-                                      height: 35,
-                                      decoration: ShapeDecoration(
-                                        color: Theme.of(context).primaryColor,
-                                        shape: SmoothRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                          smoothness: 1,
-                                        ),
-                                      ),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
+                                  if (subCategories.isEmpty)
+                                    Positioned(
+                                      top: 0,
+                                      bottom: 0,
+                                      right: 16,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                '${subCategory.name}',
-                                                style: TextStyle(
-                                                  color: Colors.white,
-                                                  fontWeight: FontWeight.w400,
-                                                  fontSize: 15,
-                                                ),
-                                              ),
-                                              SizedBox(width: 5),
-                                              GestureDetector(
-                                                onTap: () {
-                                                  setState(() {
-                                                    subCategoriesList.remove(
-                                                      subCategory,
-                                                    );
-                                                  });
-                                                },
-                                                child: Icon(
-                                                  Iconsax.close_circle_bold,
-                                                  color: Colors.white,
-                                                ),
-                                              ),
-                                            ],
+                                          Text(
+                                            'در حال بارگذاری',
+                                            style: TextStyle(
+                                              color: Colors.grey.shade400,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 5),
+                                          LoadingAnimationWidget.staggeredDotsWave(
+                                            color: Colors.grey.shade400,
+                                            size: 30,
                                           ),
                                         ],
                                       ),
@@ -805,7 +742,8 @@ class _AddShopScreenState extends State<AddShopScreen> {
                         controller: zipCodeController,
                         maxLength: 10,
                         inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly],
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                         keyboardType: TextInputType.number,
                         textDirection: TextDirection.ltr,
                         style: TextStyle(letterSpacing: 4, fontSize: 16),
@@ -847,6 +785,25 @@ class _AddShopScreenState extends State<AddShopScreen> {
                               fontSize: 18,
                             ),
                           ),
+                          Spacer(),
+                          Tooltip(
+                            padding: EdgeInsets.all(10),
+                            textStyle: TextStyle(
+                              fontFamily: 'Kalameh',
+                              fontSize: 16,
+                            ),
+                            textAlign: TextAlign.center,
+                            triggerMode: TooltipTriggerMode.tap,
+                            showDuration: Duration(seconds: 3),
+                            message:
+                                'مکان ثبت فروشگاه برای مکان یابی در مسریابی \n( نشان یا سایر مسیریاب ها )',
+                            child: Icon(
+                              Bootstrap.question_circle,
+                              size: 20,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
+                          SizedBox(width: 5),
                         ],
                       ),
                       SizedBox(
@@ -870,8 +827,7 @@ class _AddShopScreenState extends State<AddShopScreen> {
                               initialZoom: info?.locationOnMapLat == null
                                   ? 8
                                   : 17,
-                              onLongPress: (tapPosition, langLet) {
-                              },
+                              onLongPress: (tapPosition, langLet) {},
                             ),
                             children: [
                               TileLayer(
@@ -1118,8 +1074,10 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                   controller: phoneController,
                                   maxLength: 11,
                                   inputFormatters: [
-                                    FilteringTextInputFormatter.digitsOnly],
-                                  keyboardType: TextInputType.phone,                                  textDirection: TextDirection.ltr,
+                                    FilteringTextInputFormatter.digitsOnly,
+                                  ],
+                                  keyboardType: TextInputType.phone,
+                                  textDirection: TextDirection.ltr,
                                   style: TextStyle(fontSize: 16),
                                   decoration: InputDecoration(
                                     contentPadding: EdgeInsets.symmetric(
@@ -1590,13 +1548,20 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                               setState(() {});
                                             },
                                             child: DottedBorder(
-                                              options: RoundedRectDottedBorderOptions(
-                                                radius: const Radius.circular(15),
-                                                dashPattern: const [7, 5],
-                                                strokeWidth: 2,
-                                                color: Colors.black12,
-                                                padding: const EdgeInsets.all(20),
-                                              ),
+                                              options:
+                                                  RoundedRectDottedBorderOptions(
+                                                    radius:
+                                                        const Radius.circular(
+                                                          15,
+                                                        ),
+                                                    dashPattern: const [7, 5],
+                                                    strokeWidth: 2,
+                                                    color: Colors.black12,
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                          20,
+                                                        ),
+                                                  ),
                                               child: Center(
                                                 child: Column(
                                                   mainAxisSize:
@@ -1700,7 +1665,9 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                     ),
                                     SizedBox(width: 3),
                                     Text(
-                                      nameController.text.length >= 2 ? nameController.text : 'تکمیل نشده است',
+                                      nameController.text.length >= 2
+                                          ? nameController.text
+                                          : 'تکمیل نشده است',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                         color: nameController.text.length >= 2
@@ -1732,7 +1699,11 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                     ),
                                     SizedBox(width: 3),
                                     Text(
-                                      subCategoriesList.isNotEmpty ? subCategoriesList.map((subCat) => subCat.name).join(' ، ') : 'انتخاب نشده است',
+                                      subCategoriesList.isNotEmpty
+                                          ? subCategoriesList
+                                                .map((subCat) => subCat.name)
+                                                .join(' ، ')
+                                          : 'انتخاب نشده است',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                         color: subCategoriesList.isNotEmpty
@@ -1760,7 +1731,9 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                     ),
                                     SizedBox(width: 3),
                                     Text(
-                                      descriptionController.text.isNotEmpty ? descriptionController.text : 'بدون توضیحات',
+                                      descriptionController.text.isNotEmpty
+                                          ? descriptionController.text
+                                          : 'بدون توضیحات',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                         color:
@@ -1859,7 +1832,9 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                     ),
                                     SizedBox(width: 3),
                                     Text(
-                                      addressController.text.length >= 5 ? addressController.text : 'تکمیل نشده است',
+                                      addressController.text.length >= 5
+                                          ? addressController.text
+                                          : 'تکمیل نشده است',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                         color:
@@ -1967,7 +1942,14 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                     ),
                                     SizedBox(width: 3),
                                     Text(
-                                      phones.isNotEmpty ? phones.map((phone) => '${phone.code! + 1}- ${phone.title} : ${phone.phone}').join('  *  ') : 'تکمیل نشده است',
+                                      phones.isNotEmpty
+                                          ? phones
+                                                .map(
+                                                  (phone) =>
+                                                      '${phone.code! + 1}- ${phone.title} : ${phone.phone}',
+                                                )
+                                                .join('  *  ')
+                                          : 'تکمیل نشده است',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                         color: phones.isNotEmpty
@@ -1995,7 +1977,9 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                     ),
                                     SizedBox(width: 3),
                                     Text(
-                                      mainPhoto != null ? 'انتخاب شده' : 'بدون عکس',
+                                      mainPhoto != null
+                                          ? 'انتخاب شده'
+                                          : 'بدون عکس',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                         color: mainPhoto != null
@@ -2023,7 +2007,9 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                     ),
                                     SizedBox(width: 3),
                                     Text(
-                                      photos.isNotEmpty ? ' شامل ${photos.length} مورد ' : 'بدون عکس',
+                                      photos.isNotEmpty
+                                          ? ' شامل ${photos.length} مورد '
+                                          : 'بدون عکس',
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                         color: photos.isNotEmpty
@@ -2084,10 +2070,10 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                 ? args == null
                                       ? () async {
                                           List<XFile> images = [];
-                                          if(mainPhoto !=null) {
+                                          if (mainPhoto != null) {
                                             images.add(mainPhoto!);
                                           }
-                                          if(phones.isNotEmpty) {
+                                          if (phones.isNotEmpty) {
                                             images.addAll(photos);
                                           }
 
@@ -2102,7 +2088,6 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                             subCategoryCodes.add(subCat.code!);
                                           }
 
-
                                           bool state = await addShop(
                                             context: context,
                                             name: nameController.text,
@@ -2116,11 +2101,12 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                                 .camera
                                                 .center
                                                 .longitude,
-                                            zipCode:zipCodeController.text ,
-                                            description: descriptionController.text,
+                                            zipCode: zipCodeController.text,
+                                            description:
+                                                descriptionController.text,
                                             address: addressController.text,
                                             phone: phoneList,
-                                            images: images ,
+                                            images: images,
                                             subCategory: subCategoryCodes,
                                           );
 
@@ -2147,10 +2133,10 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                         }
                                       : () async {
                                           List<XFile> images = [];
-                                          if(mainPhoto !=null) {
+                                          if (mainPhoto != null) {
                                             images.add(mainPhoto!);
                                           }
-                                          if(phones.isNotEmpty) {
+                                          if (phones.isNotEmpty) {
                                             images.addAll(photos);
                                           }
 
@@ -2221,8 +2207,9 @@ class _AddShopScreenState extends State<AddShopScreen> {
                                     provinceCode != null &&
                                     cityCode != null &&
                                     addressController.text.length >= 5 &&
-                                    (zipCodeController.text.length == 10 || zipCodeController.text.isEmpty) &&
-                                    phones.isNotEmpty ;
+                                    (zipCodeController.text.length == 10 ||
+                                        zipCodeController.text.isEmpty) &&
+                                    phones.isNotEmpty;
                               });
                             },
                       child: Container(

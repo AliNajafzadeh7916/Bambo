@@ -1,4 +1,9 @@
+import 'dart:async';
+
+import 'package:app_links/app_links.dart';
+import 'package:bambo/Data/Models/sub_category.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:expandable/expandable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_neumorphic_plus/flutter_neumorphic.dart';
@@ -38,12 +43,12 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin {
   late TabController tabController;
-
+  final appLinks = AppLinks();
+  StreamSubscription<Uri>? _linkSubscription;
   List<BannerSlide> slides = [BannerSlide()];
   List<Category> categories = [];
+  List<SubCategory> subCategories = [];
   List<List<Shop>> homeData = [[], []];
-
-  bool open = false;
 
   Future choiceLocation() async {
     List<Province>? provinces;
@@ -271,8 +276,7 @@ class _HomeScreenState extends State<HomeScreen>
                             options: MapOptions(
                               initialCenter: LatLng(35.837898, 51.366281),
                               initialZoom: 8,
-                              onLongPress: (tapPosition, langLet) {
-                              },
+                              onLongPress: (tapPosition, langLet) {},
                             ),
                             children: [
                               TileLayer(
@@ -378,13 +382,13 @@ class _HomeScreenState extends State<HomeScreen>
                                           context: context,
                                           code: provinceCode!,
                                         );
-                                        if( addressData!['City'].isNotEmpty) {
+                                        if (addressData!['City'].isNotEmpty) {
                                           cityCode = cities!
                                               .firstWhere(
                                                 (element) =>
-                                            element.name ==
-                                                addressData!['City'],
-                                          )
+                                                    element.name ==
+                                                    addressData!['City'],
+                                              )
                                               .code;
                                         }
 
@@ -595,9 +599,18 @@ class _HomeScreenState extends State<HomeScreen>
                         child: GestureDetector(
                           onTap: () async {
                             await saveLocation(
-                              provinceCode: provinceCode!,
-                              cityCode: cityCode!,
+                              province: provinces!.firstWhere(
+                                (element) => element.code == provinceCode,
+                              ),
+                              city: cities!.firstWhere(
+                                (element) => element.code == cityCode,
+                              ),
                             );
+                            activeCity = cities!
+                                .firstWhere(
+                                  (element) => element.code == cityCode,
+                                )
+                                .name;
                             getDataHome();
                             Navigator.pop(context);
                           },
@@ -658,6 +671,11 @@ class _HomeScreenState extends State<HomeScreen>
     setState(() {});
   }
 
+  Future getSubCategories() async {
+    subCategories = await getAllSubCat(context: context);
+    setState(() {});
+  }
+
   Future getDataHome() async {
     List<String>? location = await getLocation();
 
@@ -669,13 +687,37 @@ class _HomeScreenState extends State<HomeScreen>
     setState(() {});
   }
 
+  Future initAppLinks() async {
+    final initial = await appLinks.getInitialLink();
+    if (initial != null) {
+    } else {
+      debugPrint('🟢 App opened normally (no app link)');
+    }
+    _linkSubscription = appLinks.uriLinkStream.listen((uri) {
+      debugPrint('📩 Received new link while running: $uri');
+      handleDeepLink(uri);
+    });
+  }
+
+  Future handleDeepLink(Uri uri) async {
+    if (uri.host == 'bamboo24.ir' && uri.path.contains('shop')) {
+      Navigator.pushNamed(
+        context,
+        ShopScreen.routeName,
+        arguments: Shop(code: int.parse(uri.query.split('=').last)),
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     tabController = TabController(initialIndex: 0, length: 4, vsync: this);
     getSliders();
     getCategories();
+    getSubCategories();
     getDataHome();
+    initAppLinks();
   }
 
   @override
@@ -732,54 +774,60 @@ class _HomeScreenState extends State<HomeScreen>
                   ],
                 ),
               ),
-              Expanded(
-                flex: 2,
+              Flexible(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    GestureDetector(
-                      onTap: () {
-                        choiceLocation();
-                      },
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.primary,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Iconsax.location_outline,
-                                  color: Colors.white,
-                                  size: 18,
+                    Flexible(
+                      child: GestureDetector(
+                        onTap: () {
+                          choiceLocation();
+                        },
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
                                 ),
-                                const SizedBox(width: 2),
-                                SizedBox(
-                                  child: TextScroll(
-                                    'شهر خود را انتخاب کنید',
-                                    style: TextStyle(
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Iconsax.location_outline,
                                       color: Colors.white,
-                                      fontSize: 14,
+                                      size: 18,
                                     ),
-                                    textAlign: TextAlign.left,
-                                    mode: TextScrollMode.endless,
-                                    velocity: const Velocity(
-                                      pixelsPerSecond: Offset(20, 0),
+                                    const SizedBox(width: 2),
+                                    Flexible(
+                                      child: TextScroll(
+                                        activeCity ?? 'شهر خود را انتخاب کنید',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        mode: TextScrollMode.endless,
+                                        velocity: const Velocity(
+                                          pixelsPerSecond: Offset(20, 0),
+                                        ),
+                                        pauseBetween: const Duration(
+                                          seconds: 1,
+                                        ),
+                                        textDirection: TextDirection.rtl,
+                                      ),
                                     ),
-                                    pauseBetween: const Duration(seconds: 1),
-                                    textDirection: TextDirection.rtl,
-                                  ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -967,28 +1015,39 @@ class _HomeScreenState extends State<HomeScreen>
                                                               child: Text(
                                                                 homeData
                                                                     .first[j]
-                                                                    .name! ,
-                                                                overflow: TextOverflow
-                                                                    .ellipsis,
+                                                                    .name!,
+                                                                overflow:
+                                                                    TextOverflow
+                                                                        .ellipsis,
                                                                 style: TextStyle(
                                                                   fontSize: 15,
                                                                   fontWeight:
-                                                                  FontWeight.w500,
+                                                                      FontWeight
+                                                                          .w500,
                                                                 ),
                                                               ),
                                                             ),
                                                             SizedBox(width: 3),
-                                                            if( homeData
-                                                                .first[j].blueTick?? false)
+                                                            if (homeData
+                                                                    .first[j]
+                                                                    .blueTick ??
+                                                                false)
                                                               Icon(
-                                                                Iconsax.verify_bold,
+                                                                Iconsax
+                                                                    .verify_bold,
                                                                 size: 20,
-                                                                color: Colors.blueAccent,
+                                                                color: Colors
+                                                                    .blueAccent,
                                                               ),
                                                           ],
                                                         ),
                                                         Text(
-                                                          homeData.first[j].subCategory?.first.name ?? 'بدون دسته بندی',
+                                                          homeData
+                                                                  .first[j]
+                                                                  .subCategory
+                                                                  ?.first
+                                                                  .name ??
+                                                              'بدون دسته بندی',
                                                           style: TextStyle(
                                                             fontSize: 13,
                                                             fontWeight:
@@ -1142,26 +1201,30 @@ class _HomeScreenState extends State<HomeScreen>
                                                               child: Text(
                                                                 homeData
                                                                     .last[j]
-                                                                    .name! ,
-                                                                overflow: TextOverflow
-                                                                    .ellipsis,
+                                                                    .name!,
+                                                                overflow:
+                                                                    TextOverflow
+                                                                        .ellipsis,
                                                                 style: TextStyle(
                                                                   fontSize: 15,
                                                                   fontWeight:
-                                                                      FontWeight.w500,
+                                                                      FontWeight
+                                                                          .w500,
                                                                 ),
                                                               ),
                                                             ),
                                                             SizedBox(width: 3),
-                                                            if(homeData
+                                                            if (homeData
                                                                     .last[j]
                                                                     .blueTick ??
                                                                 false)
-                                                            Icon(
-                                                              Iconsax.verify_bold,
-                                                              size: 20,
-                                                              color: Colors.blueAccent,
-                                                            ),
+                                                              Icon(
+                                                                Iconsax
+                                                                    .verify_bold,
+                                                                size: 20,
+                                                                color: Colors
+                                                                    .blueAccent,
+                                                              ),
                                                           ],
                                                         ),
                                                         Text(
@@ -1185,7 +1248,7 @@ class _HomeScreenState extends State<HomeScreen>
                                                               TextDirection.ltr,
                                                           TextSpan(
                                                             text:
-                                                                '${homeData.first[j].avgRating!.toDouble()}',
+                                                                '${homeData.last[j].avgRating!.toDouble()}',
                                                             style: TextStyle(
                                                               fontSize: 12,
                                                               fontWeight:
@@ -1507,45 +1570,33 @@ class _HomeScreenState extends State<HomeScreen>
           ),
           SingleChildScrollView(
             padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-            child: Wrap(
+            child: Column(
               children: [
                 for (Category category in categories)
                   GestureDetector(
                     onTap: () {
                       routeProvider.goToSearch(arg: category.name!);
                     },
-                    child: Container(
-                      margin: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                      padding: EdgeInsets.symmetric(
-                        vertical: 15,
-                        horizontal: 10,
+                    child: ExpandablePanel(
+                      theme: const ExpandableThemeData(
+                        iconColor: Colors.grey,
+                        iconSize: 30,
+                        headerAlignment: ExpandablePanelHeaderAlignment.center,
                       ),
-                      height: 100,
-                      width: (MediaQuery.of(context).size.width - 50) * 0.5,
-                      decoration: ShapeDecoration(
-                        color: Theme.of(context).colorScheme.secondary,
-                        shape: SmoothRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          smoothness: 1,
+                      header: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 0,
+                          vertical: 10,
                         ),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: Text(
-                              category.name!,
-                              style: TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 2,
-                            child: SmoothClipRRect(
+                        child: Row(
+                          children: [
+                            SmoothClipRRect(
                               borderRadius: BorderRadius.circular(12),
                               smoothness: 1,
                               child: Image.network(
                                 '${Urls.baseUrl}${category.image!}',
+                                height: 70,
+                                width: 70,
                                 errorBuilder:
                                     (
                                       BuildContext context,
@@ -1561,8 +1612,62 @@ class _HomeScreenState extends State<HomeScreen>
                                 fit: BoxFit.cover,
                               ),
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 15),
+                            Expanded(
+                              child: Text(
+                                category.name!,
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      collapsed: Row(),
+                      expanded: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 10,
+                        ),
+                        child: Column(
+                          spacing: 25,
+                          children: [
+                            for (SubCategory subCat in subCategories)
+                              if (subCat.category!.code == category.code)
+                                GestureDetector(
+                                  onTap: () async {
+                                    routeProvider.goToSearch(arg: subCat.name!);
+                                  },
+                                  child: Container(
+                                    color: Colors.transparent,
+                                    child: Row(
+                                      children: [
+                                        SizedBox(width: 15),
+                                        Icon(
+                                          Iconsax.component_bold,
+                                          size: 20,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.primary,
+                                        ),
+                                        SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            '${subCat.name}',
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

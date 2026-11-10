@@ -1,7 +1,7 @@
 name: bambo
 description: "bambo"
 publish_to: "none"
-version: 0.0.1
+version: 0.0.3+1003
 
 environment:
   sdk: ^3.9.2
@@ -55,6 +55,11 @@ dependencies:
   expandable: ^5.0.1
   share_plus: ^12.0.0
   path_provider: ^2.1.5
+  app_links: ^6.4.1
+  smart_auth: ^3.2.0
+  advanced_dropdown:
+    git: # advanced_dropdown: ^2.0.5
+      url: https://github.com/AliNajafzadeh7916/advanced_dropdown.git
 
 
 
@@ -70,6 +75,7 @@ dependency_overrides:
   intl: ^0.20.2
   build: ^4.0.0
   build_runner: ^2.8.0
+  custom_qr_generator_2: ^0.2.2
 
 
 icons_launcher:

@@ -1,6 +1,7 @@
 import '../env/env.dart';
 
 class Urls {
+  static String siteUrl = 'https://bamboo24.ir';
   static String baseUrl = Env.domain;
 
   static String apiRoute = Env.apiRoute;

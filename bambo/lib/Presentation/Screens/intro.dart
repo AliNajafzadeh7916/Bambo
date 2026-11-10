@@ -31,7 +31,7 @@ class _IntroScreenState extends State<IntroScreen> {
     {
       'image': 'assets/icon/logo_h_light.png',
       'imageCaption':
-          'تجربه خرید یا فروش خود را بهبود دهید. در "نمره"، همه چیز به شفافیت و تعامل بستگی دارد!',
+          'تجربه خرید یا فروش خود را بهبود دهید. در "بامبو"، همه چیز به شفافیت و تعامل بستگی دارد!',
       'title': 'شروع به اشتراک‌گذاری کنید!',
       'description':
           'حالا که آماده‌اید، وارد حساب کاربری خود به عنوان فروشنده یا خریدار شوید یا ثبت‌نام کنید و تجربه‌های خود را به اشتراک بگذارید.',
@@ -189,7 +189,7 @@ class _IntroScreenState extends State<IntroScreen> {
                         child: FilledButton(
                           style: FilledButton.styleFrom(
                             backgroundColor:
-                                Theme.of(context).colorScheme.secondary,
+                                Theme.of(context).colorScheme.primary.withAlpha(50),
                             foregroundColor:
                                 Theme.of(context).colorScheme.primary,
                           ),

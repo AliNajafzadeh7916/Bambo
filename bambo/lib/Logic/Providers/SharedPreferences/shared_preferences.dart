@@ -1,3 +1,6 @@
+import 'package:bambo/Data/Models/province.dart';
+
+import '../../../Data/Models/city.dart';
 import '../../../Data/Models/user/session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -36,18 +39,23 @@ Future resetSession() async {
   return prefs.clear();
 }
 
-Future saveLocation({required int provinceCode, required int cityCode}) async {
+Future saveLocation({required Province province, required City city}) async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
-  await prefs.setStringList(
-      'location', [provinceCode.toString(), cityCode.toString()]);
+  await prefs.setStringList('location', [province.toJson(), city.toJson()]);
   return true;
 }
 
 Future<List<String>?> getLocation() async {
   SharedPreferences prefs = await SharedPreferences.getInstance();
   List<String>? location = prefs.getStringList('location');
-
-  return location;
+  if (location != null) {
+     Province province = Province.fromJson(location[0]);
+     City city = City.fromJson(location[1]);
+     activeCity = city.name;
+     return [province.code.toString(), city.code.toString()];
+  } else {
+    return location;
+  }
 }
 
 Future saveLastSearch({required List<String> searchPhrases}) async {

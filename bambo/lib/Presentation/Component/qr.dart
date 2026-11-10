@@ -41,8 +41,8 @@ Future showQrCode({required context, required String link}) async {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                'Magnet',
-                style: const TextStyle(fontSize: 13),
+                'Bambo Shop',
+                style:  TextStyle(fontSize: 16,fontWeight: FontWeight.w500),
                 textAlign: TextAlign.center,
               ),
             ),

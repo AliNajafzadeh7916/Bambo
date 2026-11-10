@@ -18,3 +18,5 @@ List<Faq> faqList = [];
 AppData? updateAppData;
 
 AppData? currentAppData;
+
+String? activeCity ;

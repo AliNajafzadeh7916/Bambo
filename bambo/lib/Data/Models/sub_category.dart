@@ -1,18 +1,25 @@
 import 'dart:convert';
 
+import 'category.dart';
+
 class SubCategory {
 	int? code;
+	Category? category;
 	String? name;
 
-	SubCategory({this.code, this.name});
+	SubCategory({this.code, this.category, this.name});
 
 	factory SubCategory.fromMap(Map<String, dynamic> data) => SubCategory(
 				code: data['Code'] as int?,
+				category: data['Category'] == null
+						? null
+						: Category.fromMap(data['Category'] as Map<String, dynamic>),
 				name: data['Name'] as String?,
 			);
 
 	Map<String, dynamic> toMap() => {
 				'Code': code,
+				'Category': category?.toMap(),
 				'Name': name,
 			};
 

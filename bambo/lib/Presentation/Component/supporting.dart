@@ -79,7 +79,7 @@ Future supporting(BuildContext context) async {
                 onTap: () async {
                   await launchUrl(
                     Uri.parse(
-                      infoProject.chatOnlineLink ?? 'https://magnet.ir',
+                      infoProject.chatOnlineLink ?? 'https://bamboo24.ir',
                     ),
                   );
                 },

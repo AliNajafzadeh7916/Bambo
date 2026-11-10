@@ -1,7 +1,11 @@
+import 'package:app_links/app_links.dart';
+import 'package:bambo/Data/App/dynamic_data.dart';
 import 'package:flutter/material.dart';
 import 'package:icons_plus/icons_plus.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../Data/Models/shop_data/shop_data.dart';
+import '../../env/env.dart';
 import 'add_shop.dart';
 import 'package:smooth_corner_updated/smooth_corner.dart';
 
@@ -12,6 +16,7 @@ import 'my_shop.dart';
 
 class MyShopsScreen extends StatefulWidget {
   const MyShopsScreen({super.key});
+
   static String routeName = '/myShopsScreen';
 
   @override
@@ -20,12 +25,99 @@ class MyShopsScreen extends StatefulWidget {
 
 class _MyShopsScreenState extends State<MyShopsScreen> {
   List<ShopData>? myShops;
+  final appLinks = AppLinks();
+
+  Future acceptPayment({required ShopData shop}) async {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, changeState) {
+            return AlertDialog(
+              shape: SmoothRectangleBorder(
+                borderRadius: BorderRadius.circular(25),
+                smoothness: 1,
+              ),
+              title: Align(
+                child: Column(
+                  children: [
+                    Text(
+                      '✅ پرداخت با موفقیت انجام شد',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'پرداخت شما با موفقیت انجام شد. فروشگاه شما اکنون فعال شده و در اپلیکیشن نمایش داده خواهد شد. از همراهی شما سپاسگزاریم! 🎉',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.black54),
+                  ),
+                ],
+              ),
+              actions: [
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: GestureDetector(
+                        onTap: () async {
+                          await Navigator.pushNamed(
+                            context,
+                            MyShopScreen.routeName,
+                            arguments: shop,
+                          );
+                          Navigator.pop(context);
+                          setState(() {
+                            myShops = null;
+                          });
+                          getShops();
+                        },
+                        child: Container(
+                          margin: EdgeInsets.symmetric(horizontal: 5),
+                          padding: EdgeInsets.symmetric(horizontal: 10),
+                          height: 45,
+                          decoration: ShapeDecoration(
+                            color: Theme.of(context).primaryColor,
+                            shape: SmoothRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              smoothness: 1,
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              'ورود به فروشگاه',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
 
   Future acceptShop({required ShopData shop}) async {
     showDialog(
-        context: context,
-        builder: (context) {
-          return StatefulBuilder(builder: (context, changeState) {
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, changeState) {
             return AlertDialog(
               shape: SmoothRectangleBorder(
                 borderRadius: BorderRadius.circular(25),
@@ -64,7 +156,7 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                     'فروشگاه شما با موفقیت تأیید شده است. برای فعال‌سازی و نمایش در اپلیکیشن، لطفاً هزینه پلن انتخابی خود را پرداخت کنید.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.black54),
-                  )
+                  ),
                 ],
               ),
               actions: [
@@ -73,7 +165,26 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                     Expanded(
                       flex: 3,
                       child: GestureDetector(
-                        onTap: () {},
+                        onTap: () async {
+                          await launchUrl(
+                            Uri(
+                              scheme: 'https',
+                              host: Env.domain.substring(8),
+                              path: 'payment/',
+                              queryParameters: {
+                                'Code': shop.code.toString(),
+                                'Session': userData.session!.session,
+                              },
+                            ),
+                            mode: LaunchMode.externalApplication,
+                          );
+                          appLinks.uriLinkStream.listen((uri) {
+                            if (uri.path.toLowerCase().contains('ok')) {
+                              Navigator.pop(context);
+                              acceptPayment( shop: shop);
+                            }
+                          });
+                        },
                         child: Container(
                           margin: EdgeInsets.symmetric(horizontal: 5),
                           padding: EdgeInsets.symmetric(horizontal: 10),
@@ -125,11 +236,7 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                               smoothness: 1,
                             ),
                           ),
-                          child: Center(
-                            child: Text(
-                              'انصراف',
-                            ),
-                          ),
+                          child: Center(child: Text('انصراف')),
                         ),
                       ),
                     ),
@@ -137,15 +244,18 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                 ),
               ],
             );
-          });
-        });
+          },
+        );
+      },
+    );
   }
 
   Future rejectShop({required ShopData shop}) async {
     showDialog(
-        context: context,
-        builder: (context) {
-          return StatefulBuilder(builder: (context, changeState) {
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, changeState) {
             return AlertDialog(
               shape: SmoothRectangleBorder(
                 borderRadius: BorderRadius.circular(25),
@@ -184,7 +294,7 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                     'لطفاً اطلاعات را بررسی کرده و درخواست خود را مجدداً ارسال کنید.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.black54),
-                  )
+                  ),
                 ],
               ),
               actions: [
@@ -194,8 +304,11 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                       flex: 3,
                       child: GestureDetector(
                         onTap: () {
-                          Navigator.pushNamed(context, AddShopScreen.routeName,
-                              arguments: shop);
+                          Navigator.pushNamed(
+                            context,
+                            AddShopScreen.routeName,
+                            arguments: shop,
+                          );
                         },
                         child: Container(
                           margin: EdgeInsets.symmetric(horizontal: 5),
@@ -248,11 +361,7 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                               smoothness: 1,
                             ),
                           ),
-                          child: Center(
-                            child: Text(
-                              'بستن',
-                            ),
-                          ),
+                          child: Center(child: Text('بستن')),
                         ),
                       ),
                     ),
@@ -260,15 +369,18 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                 ),
               ],
             );
-          });
-        });
+          },
+        );
+      },
+    );
   }
 
   Future pendingShop() async {
     showDialog(
-        context: context,
-        builder: (context) {
-          return StatefulBuilder(builder: (context, changeState) {
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, changeState) {
             return AlertDialog(
               shape: SmoothRectangleBorder(
                 borderRadius: BorderRadius.circular(25),
@@ -294,7 +406,7 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                     'اطلاعات ثبت‌شده برای فروشگاه شما توسط تیم ما در حال بررسی است. نتیجه بررسی طی ۲۴ تا ۴۸ ساعت آینده به شما اطلاع داده خواهد شد.از صبر و شکیبایی شما سپاسگزاریم. 🙏',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.black54),
-                  )
+                  ),
                 ],
               ),
               actions: [
@@ -333,15 +445,14 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                 ),
               ],
             );
-          });
-        });
+          },
+        );
+      },
+    );
   }
 
   Future getShops() async {
-    myShops = await getShopUserList(
-      context: context,
-      status: null,
-    );
+    myShops = await getShopUserList(context: context, status: null);
     setState(() {});
   }
 
@@ -350,44 +461,45 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
     // TODO: implement initState
     super.initState();
     getShops();
+
   }
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-          appBar: AppBar(
-            backgroundColor: Colors.white,
-            surfaceTintColor: Colors.white,
-            leading: IconButton(
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.white,
+          leading: IconButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            icon: Icon(
+              Iconsax.arrow_right_1_outline,
+              size: 30,
+              color: Theme.of(context).primaryColor,
+            ),
+          ),
+          title: Text(
+            'فروشگاه های من',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          ),
+          centerTitle: true,
+          actions: [
+            IconButton(
               onPressed: () {
-                Navigator.pop(context);
+                supporting(context);
               },
               icon: Icon(
-                Iconsax.arrow_right_1_outline,
-                size: 30,
-                color: Theme.of(context).primaryColor,
+                Bootstrap.question_circle_fill,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
-            title: Text(
-              'فروشگاه های من',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-            ),
-            centerTitle: true,
-            actions: [
-              IconButton(
-                onPressed: () {
-                  supporting(context);
-                },
-                icon: Icon(
-                  Bootstrap.question_circle_fill,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ],
-          ),
-          body: myShops != null
-              ? myShops!.isNotEmpty
+          ],
+        ),
+        body: myShops != null
+            ? myShops!.isNotEmpty
                   ? SingleChildScrollView(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -402,26 +514,26 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                                         rejectShop(shop: shop);
                                       }
                                     : shop.status!.status == 1
-                                        ? () {
-                                            pendingShop();
-                                          }
-                                        : shop.status!.status == 2
-                                            ? () {
-                                                acceptShop(shop: shop);
-                                              }
-                                            : shop.status!.status == 3
-                                                ? () async {
-                                                    await Navigator.pushNamed(
-                                                      context,
-                                                      MyShopScreen.routeName,
-                                                      arguments: shop,
-                                                    );
-                                                    setState(() {
-                                                      myShops = null;
-                                                    });
-                                                    getShops();
-                                                  }
-                                                : () {},
+                                    ? () {
+                                        pendingShop();
+                                      }
+                                    : shop.status!.status == 2
+                                    ? () {
+                                        acceptShop(shop: shop);
+                                      }
+                                    : shop.status!.status == 3
+                                    ? () async {
+                                        await Navigator.pushNamed(
+                                          context,
+                                          MyShopScreen.routeName,
+                                          arguments: shop,
+                                        );
+                                        setState(() {
+                                          myShops = null;
+                                        });
+                                        getShops();
+                                      }
+                                    : () {},
                                 child: Container(
                                   color: Colors.transparent,
                                   child: Row(
@@ -431,26 +543,31 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                                         width: 70,
                                         decoration: ShapeDecoration(
                                           shape: SmoothRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
                                             smoothness: 1,
                                           ),
                                           color: Colors.amber,
                                         ),
                                         child: SmoothClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(12),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
                                           smoothness: 1,
                                           child: Image.network(
                                             '${Urls.baseUrl}${shop.image?.image}',
-                                            errorBuilder: (BuildContext context,
-                                                Object exception,
-                                                StackTrace? stackTrace) {
-                                              return Image.asset(
-                                                'assets/icon/icon.png',
-                                                fit: BoxFit.cover,
-                                            );
-                                            },
+                                            errorBuilder:
+                                                (
+                                                  BuildContext context,
+                                                  Object exception,
+                                                  StackTrace? stackTrace,
+                                                ) {
+                                                  return Image.asset(
+                                                    'assets/icon/icon.png',
+                                                    fit: BoxFit.cover,
+                                                  );
+                                                },
                                             fit: BoxFit.cover,
                                           ),
                                         ),
@@ -467,18 +584,18 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                                               children: [
                                                 Flexible(
                                                   child: Text(
-                                                    shop.name! ,
-                                                    overflow: TextOverflow
-                                                        .ellipsis,
+                                                    shop.name!,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                     style: TextStyle(
                                                       fontSize: 15,
                                                       fontWeight:
-                                                      FontWeight.w500,
+                                                          FontWeight.w500,
                                                     ),
                                                   ),
                                                 ),
                                                 SizedBox(width: 3),
-                                                if( shop.blueTick?? false)
+                                                if (shop.blueTick ?? false)
                                                   Icon(
                                                     Iconsax.verify_bold,
                                                     size: 20,
@@ -496,90 +613,110 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                                             Text.rich(
                                               TextSpan(
                                                 text: 'وضعیت : ',
-                                                style: TextStyle(
-                                                  fontSize: 13,
-                                                ),
+                                                style: TextStyle(fontSize: 13),
                                                 children: [
                                                   WidgetSpan(
                                                     alignment:
                                                         PlaceholderAlignment
                                                             .middle,
                                                     child: Container(
-                                                      padding: const EdgeInsets
-                                                          .symmetric(
-                                                          horizontal: 8),
+                                                      padding:
+                                                          const EdgeInsets.symmetric(
+                                                            horizontal: 8,
+                                                          ),
                                                       decoration: BoxDecoration(
-                                                        color: shop.status!
+                                                        color:
+                                                            shop
+                                                                    .status!
                                                                     .status ==
                                                                 -1
-                                                            ? Color(0xFFFF616D)
-                                                                .withAlpha(50)
-                                                            : shop.status!
-                                                                        .status ==
-                                                                    1
-                                                                ? Color(0xFFFFB37C)
-                                                                    .withAlpha(50)
-                                                                : shop.status!
-                                                                            .status ==
-                                                                        2
-                                                                    ? Theme.of(context)
-                                                                        .primaryColor
-                                                                        .withAlpha(
-                                                                            50)
-                                                                    : shop.status!
-                                                                                .status ==
-                                                                            3
-                                                                        ? Color(0xFF3AC0A0)
-                                                                            .withAlpha(
-                                                                                50)
-                                                                        : Colors
-                                                                            .grey
-                                                                            .withAlpha(50),
+                                                            ? Color(
+                                                                0xFFFF616D,
+                                                              ).withAlpha(50)
+                                                            : shop
+                                                                      .status!
+                                                                      .status ==
+                                                                  1
+                                                            ? Color(
+                                                                0xFFFFB37C,
+                                                              ).withAlpha(50)
+                                                            : shop
+                                                                      .status!
+                                                                      .status ==
+                                                                  2
+                                                            ? Theme.of(context)
+                                                                  .primaryColor
+                                                                  .withAlpha(50)
+                                                            : shop
+                                                                      .status!
+                                                                      .status ==
+                                                                  3
+                                                            ? Color(
+                                                                0xFF3AC0A0,
+                                                              ).withAlpha(50)
+                                                            : Colors.grey
+                                                                  .withAlpha(
+                                                                    50,
+                                                                  ),
                                                         borderRadius:
                                                             BorderRadius.circular(
-                                                                20),
+                                                              20,
+                                                            ),
                                                       ),
                                                       child: Text(
-                                                        shop.status!.status == -1
+                                                        shop.status!.status ==
+                                                                -1
                                                             ? 'رد شده'
-                                                            : shop.status!
-                                                                        .status ==
-                                                                    1
-                                                                ? 'در حال بررسی'
-                                                                : shop.status!
-                                                                            .status ==
-                                                                        2
-                                                                    ? 'در انتظار پرداخت'
-                                                                    : shop.status!
-                                                                                .status ==
-                                                                            3
-                                                                        ? 'تایید شده'
-                                                                        : 'نامشخص',
+                                                            : shop
+                                                                      .status!
+                                                                      .status ==
+                                                                  1
+                                                            ? 'در حال بررسی'
+                                                            : shop
+                                                                      .status!
+                                                                      .status ==
+                                                                  2
+                                                            ? 'در انتظار پرداخت'
+                                                            : shop
+                                                                      .status!
+                                                                      .status ==
+                                                                  3
+                                                            ? 'تایید شده'
+                                                            : 'نامشخص',
                                                         style: TextStyle(
                                                           fontSize: 13,
                                                           fontWeight:
                                                               FontWeight.w600,
-                                                          color: shop.status!
+                                                          color:
+                                                              shop
+                                                                      .status!
                                                                       .status ==
                                                                   -1
-                                                              ? Color(0xFFFF616D)
-                                                              : shop.status!
-                                                                          .status ==
-                                                                      1
-                                                                  ? Color(
-                                                                      0xFFFFB37C)
-                                                                  : shop.status!
-                                                                              .status ==
-                                                                          2
-                                                                      ? Theme.of(
-                                                                              context)
-                                                                          .primaryColor
-                                                                      : shop.status!.status ==
-                                                                              3
-                                                                          ? Color(
-                                                                              0xFF3AC0A0)
-                                                                          : Colors
-                                                                              .grey,
+                                                              ? Color(
+                                                                  0xFFFF616D,
+                                                                )
+                                                              : shop
+                                                                        .status!
+                                                                        .status ==
+                                                                    1
+                                                              ? Color(
+                                                                  0xFFFFB37C,
+                                                                )
+                                                              : shop
+                                                                        .status!
+                                                                        .status ==
+                                                                    2
+                                                              ? Theme.of(
+                                                                  context,
+                                                                ).primaryColor
+                                                              : shop
+                                                                        .status!
+                                                                        .status ==
+                                                                    3
+                                                              ? Color(
+                                                                  0xFF3AC0A0,
+                                                                )
+                                                              : Colors.grey,
                                                         ),
                                                       ),
                                                     ),
@@ -589,7 +726,7 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                                             ),
                                           ],
                                         ),
-                                      )
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -619,46 +756,47 @@ class _MyShopsScreenState extends State<MyShopsScreen> {
                         ],
                       ),
                     )
-              : Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      LoadingAnimationWidget.staggeredDotsWave(
+            : Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    LoadingAnimationWidget.staggeredDotsWave(
+                      color: Theme.of(context).primaryColor,
+                      size: 40,
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      'در حال بارگذاری',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
                         color: Theme.of(context).primaryColor,
-                        size: 40,
                       ),
-                      const SizedBox(height: 5),
-                      Text(
-                        'در حال بارگذاری',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Theme.of(context).primaryColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-          floatingActionButton: IconButton(
-            onPressed: () async {
-              await Navigator.pushNamed(context, AddShopScreen.routeName);
-              setState(() {
-                myShops = null;
-              });
-              getShops();
-            },
-            icon: CircleAvatar(
-              radius: 30,
-              backgroundColor: Theme.of(context).primaryColor,
-              child: Center(
-                child: Icon(
-                  Iconsax.shop_add_outline,
-                  color: Colors.white,
-                  size: 28,
+                    ),
+                  ],
                 ),
               ),
+        floatingActionButton: IconButton(
+          onPressed: () async {
+            await Navigator.pushNamed(context, AddShopScreen.routeName);
+            setState(() {
+              myShops = null;
+            });
+            getShops();
+          },
+          icon: CircleAvatar(
+            radius: 30,
+            backgroundColor: Theme.of(context).primaryColor,
+            child: Center(
+              child: Icon(
+                Iconsax.shop_add_outline,
+                color: Colors.white,
+                size: 28,
+              ),
             ),
-          )),
+          ),
+        ),
+      ),
     );
   }
 }

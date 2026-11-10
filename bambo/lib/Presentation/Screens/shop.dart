@@ -1,3 +1,4 @@
+import 'package:bambo/Presentation/Component/supporting.dart';
 import 'package:flutter/material.dart';
 import 'package:icons_plus/icons_plus.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
@@ -5,6 +6,7 @@ import '../../Data/Models/shop_info/phone.dart';
 import '../../Data/Models/shop_info/shop_info.dart';
 import '../../Logic/Helpers/date.dart';
 import '../../Logic/Providers/Api/api_connection.dart';
+import '../../env/env.dart';
 import '../Component/waiting.dart';
 import 'comment_shop.dart';
 import 'rate_shop.dart';
@@ -106,7 +108,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     ],
                   ),
                   onTap: () async {
-                    showQrCode(context: context, link: 'https://bmi.ir');
+                    showQrCode(context: context, link: '${Urls.siteUrl}/shop?code=${info!.code}');
                   },
                 ),
                 PopupMenuItem(
@@ -118,7 +120,9 @@ class _ShopScreenState extends State<ShopScreen> {
                       Text('گزارش خدمات دهنده'),
                     ],
                   ),
-                  onTap: () async {},
+                  onTap: () async {
+                    supporting(context);
+                  },
                 ),
               ];
             },
@@ -126,7 +130,7 @@ class _ShopScreenState extends State<ShopScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        child: Column(
+        child: (args.name != null || info !=null )  ? Column(
           children: [
             SizedBox(height: 10),
             Padding(
@@ -168,48 +172,63 @@ class _ShopScreenState extends State<ShopScreen> {
                         ),
                       ),
                       SizedBox(width: 15),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 5,
-                        children: [
-                          Text(
-                            info != null ? '${info!.name}' : '${args.name}',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          SizedBox(height: 3),
-                          info != null
-                              ? Text(
-                                  info!.subCategory?.first.name ?? 'بدون دسته بندی',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                    color: info!.subCategory != null
-                                        ? Colors.black
-                                        : Colors.black38,
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 5,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    info != null ? '${info!.name}' : '${args.name}',
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                )
-                              : Row(
-                                  children: [
-                                    Text(
-                                      'در حال بارگذاری',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                        color: Theme.of(context).primaryColor,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 5),
-                                    LoadingAnimationWidget.staggeredDotsWave(
-                                      color: Theme.of(context).primaryColor,
-                                      size: 25,
-                                    ),
-                                  ],
                                 ),
-                        ],
+                                SizedBox(width: 5),
+                                if ( (info?.blueTick ?? false) || (args.blueTick ?? false) )
+                                  Icon(
+                                    Iconsax.verify_bold,
+                                    size: 24,
+                                    color: Colors.blueAccent,
+                                  ),
+                              ],
+                            ),
+                            SizedBox(height: 3),
+                            info != null
+                                ? Text(
+                                    info!.subCategory?.first.name ?? 'بدون دسته بندی',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: info!.subCategory != null
+                                          ? Colors.black
+                                          : Colors.black38,
+                                    ),
+                                  )
+                                : Row(
+                                    children: [
+                                      Text(
+                                        'در حال بارگذاری',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                          color: Theme.of(context).primaryColor,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 5),
+                                      LoadingAnimationWidget.staggeredDotsWave(
+                                        color: Theme.of(context).primaryColor,
+                                        size: 25,
+                                      ),
+                                    ],
+                                  ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -246,17 +265,17 @@ class _ShopScreenState extends State<ShopScreen> {
                           ),
                         ],
                       ),
-                      if (info?.blueTick ?? false)
-                        Column(
-                          children: [
-                            Icon(
-                              Iconsax.verify_bold,
-                              size: 30,
-                              color: Colors.blueAccent,
-                            ),
-                            Text('تایید شده', style: TextStyle(fontSize: 16)),
-                          ],
-                        ),
+                      // if (info?.blueTick ?? false)
+                      //   Column(
+                      //     children: [
+                      //       Icon(
+                      //         Iconsax.verify_bold,
+                      //         size: 30,
+                      //         color: Colors.blueAccent,
+                      //       ),
+                      //       Text('تایید شده', style: TextStyle(fontSize: 16)),
+                      //     ],
+                      //   ),
                       GestureDetector(
                         onTap: () async {
                           await launchUrl(
@@ -1119,7 +1138,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 ],
               ),
           ],
-        ),
+        ) : Container(),
       ),
     );
   }

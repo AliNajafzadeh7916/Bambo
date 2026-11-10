@@ -1,3 +1,4 @@
+import 'package:bambo/Presentation/Component/supporting.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:icons_plus/icons_plus.dart';
@@ -38,22 +39,17 @@ class _ProductScreenState extends State<ProductScreen> {
   List<Comment>? comments;
 
   Future getInfo() async {
-  try{
-    info = await getProductInfo(
-      context: context,
-      code: args.code!,
-    );
-    setState(() {});
-    getComments();
-  }
-  catch(e) {
+    try {
+      info = await getProductInfo(context: context, code: args.code!);
+      setState(() {});
+      getComments();
+    } catch (e) {
       print(e);
     }
-
   }
 
   Future getComments() async {
-    try{
+    try {
       comments = await getCommentOfProductList(
         context: context,
         code: args.code!,
@@ -61,7 +57,7 @@ class _ProductScreenState extends State<ProductScreen> {
         to: 3,
       );
       setState(() {});
-    }catch(e){
+    } catch (e) {
       print(e);
     }
   }
@@ -108,29 +104,14 @@ class _ProductScreenState extends State<ProductScreen> {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Iconsax.share_outline),
-                      SizedBox(width: 8),
-                      Text(
-                        'اشتراک گذاری',
-                      ),
-                    ],
-                  ),
-                  onTap: () async {
-                    showQrCode(context: context, link: 'https://bmi.ir');
-                  },
-                ),
-                PopupMenuItem(
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
                       Icon(Iconsax.info_circle_outline),
                       SizedBox(width: 8),
-                      Text(
-                        'گزارش کالا',
-                      ),
+                      Text('گزارش کالا'),
                     ],
                   ),
-                  onTap: () async {},
+                  onTap: () {
+                    supporting(context);
+                  },
                 ),
               ];
             },
@@ -172,14 +153,17 @@ class _ProductScreenState extends State<ProductScreen> {
                                       borderRadius: BorderRadius.circular(20),
                                       child: Image.network(
                                         '${Urls.baseUrl}${image.image}',
-                                          errorBuilder: (BuildContext context,
-                                          Object exception,
-                                          StackTrace? stackTrace) {
-                                    return Image.asset(
-                                    'assets/icon/icon.png',
-                                    fit: BoxFit.cover,
-                                    );
-                                    },
+                                        errorBuilder:
+                                            (
+                                              BuildContext context,
+                                              Object exception,
+                                              StackTrace? stackTrace,
+                                            ) {
+                                              return Image.asset(
+                                                'assets/icon/icon.png',
+                                                fit: BoxFit.cover,
+                                              );
+                                            },
                                       ),
                                     ),
                                   ),
@@ -283,9 +267,11 @@ class _ProductScreenState extends State<ProductScreen> {
                             padding: EdgeInsets.zero,
                             alignment: Alignment.center,
                             fadeEdges: false,
-                            boxShape: BoxShape.rectangle, //defaults to circle
+                            boxShape: BoxShape.rectangle,
+                            //defaults to circle
                             borderRadius: BorderRadius.circular(
-                                20), //only for rectangle shape
+                              20,
+                            ), //only for rectangle shape
                           ),
                         ),
                     ],
@@ -328,7 +314,7 @@ class _ProductScreenState extends State<ProductScreen> {
                       Text(
                         '( ${info?.nComment ?? '...'} نظر )',
                         style: TextStyle(fontSize: 16, color: Colors.black87),
-                      )
+                      ),
                     ],
                   ),
                   SizedBox(height: 10),
@@ -340,7 +326,9 @@ class _ProductScreenState extends State<ProductScreen> {
                           Container(
                             margin: EdgeInsets.all(5),
                             padding: EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 3),
+                              horizontal: 10,
+                              vertical: 3,
+                            ),
                             height: 30,
                             decoration: ShapeDecoration(
                               shape: SmoothRectangleBorder(
@@ -369,11 +357,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 ],
               ),
             ),
-            Divider(
-              height: 40,
-              thickness: 0.5,
-              color: Colors.grey,
-            ),
+            Divider(height: 40, thickness: 0.5, color: Colors.grey),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
@@ -420,8 +404,9 @@ class _ProductScreenState extends State<ProductScreen> {
                           text:
                               ' قیمت، کیفیت، تنوع، مشتری مداری و خدمات پس از فروش ',
                           style: TextStyle(
-                              color: Theme.of(context).primaryColor,
-                              fontWeight: FontWeight.w500),
+                            color: Theme.of(context).primaryColor,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ],
                     ),
@@ -433,8 +418,9 @@ class _ProductScreenState extends State<ProductScreen> {
                         Expanded(
                           child: FilledButton(
                             style: FilledButton.styleFrom(
-                              backgroundColor:
-                                  Theme.of(context).colorScheme.primary,
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.primary,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(30),
                               ),
@@ -448,9 +434,7 @@ class _ProductScreenState extends State<ProductScreen> {
                             },
                             child: Text(
                               'ثبت نظر',
-                              style: TextStyle(
-                                fontSize: 16,
-                              ),
+                              style: TextStyle(fontSize: 16),
                             ),
                           ),
                         ),
@@ -468,15 +452,16 @@ class _ProductScreenState extends State<ProductScreen> {
                       ),
                       Spacer(),
                       IconButton(
-                          onPressed: () async {
-                            await Navigator.pushNamed(
-                              context,
-                              CommentProductScreen.routeName,
-                              arguments: info,
-                            );
-                            getComments();
-                          },
-                          icon: Icon(Iconsax.arrow_left_outline))
+                        onPressed: () async {
+                          await Navigator.pushNamed(
+                            context,
+                            CommentProductScreen.routeName,
+                            arguments: info,
+                          );
+                          getComments();
+                        },
+                        icon: Icon(Iconsax.arrow_left_outline),
+                      ),
                     ],
                   ),
                   Row(
@@ -502,19 +487,22 @@ class _ProductScreenState extends State<ProductScreen> {
                                     size: 20,
                                     color: info != null
                                         ? index <= info!.avgRating!
-                                            ? Colors.amber
-                                            : index <= info!.avgRating! + 1
-                                                ? (info!.avgRating! -
+                                              ? Colors.amber
+                                              : index <= info!.avgRating! + 1
+                                              ? (info!.avgRating! -
                                                             info!.avgRating!
                                                                 .toInt()) >
                                                         0
-                                                    ? Colors.amber.withAlpha((255 *
-                                                            (info!.avgRating! -
-                                                                info!.avgRating!
-                                                                    .toInt()))
-                                                        .toInt())
+                                                    ? Colors.amber.withAlpha(
+                                                        (255 *
+                                                                (info!.avgRating! -
+                                                                    info!
+                                                                        .avgRating!
+                                                                        .toInt()))
+                                                            .toInt(),
+                                                      )
                                                     : Colors.grey.shade200
-                                                : Colors.grey.shade200
+                                              : Colors.grey.shade200
                                         : Colors.grey.shade200,
                                   ),
                               ],
@@ -550,7 +538,8 @@ class _ProductScreenState extends State<ProductScreen> {
                                       child: Text(
                                         '$index',
                                         style: TextStyle(
-                                            color: Colors.grey.shade800),
+                                          color: Colors.grey.shade800,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -558,22 +547,23 @@ class _ProductScreenState extends State<ProductScreen> {
                                     child: LinearProgressIndicator(
                                       value: info != null
                                           ? (index == 1
-                                                  ? info!.rate1
-                                                  : index == 2
-                                                      ? info!.rate2
-                                                      : index == 3
-                                                          ? info!.rate3
-                                                          : index == 4
-                                                              ? info!.rate4
-                                                              : index == 5
-                                                                  ? info!.rate5
-                                                                  : 0)! /
-                                              (info!.nComment! == 0
-                                                  ? 1
-                                                  : info!.nComment!)
+                                                    ? info!.rate1
+                                                    : index == 2
+                                                    ? info!.rate2
+                                                    : index == 3
+                                                    ? info!.rate3
+                                                    : index == 4
+                                                    ? info!.rate4
+                                                    : index == 5
+                                                    ? info!.rate5
+                                                    : 0)! /
+                                                (info!.nComment! == 0
+                                                    ? 1
+                                                    : info!.nComment!)
                                           : 0,
-                                      color:
-                                          Theme.of(context).colorScheme.primary,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
                                       backgroundColor: Colors.grey.shade300,
                                       minHeight: 8,
                                       borderRadius: BorderRadius.circular(20),
@@ -591,8 +581,8 @@ class _ProductScreenState extends State<ProductScreen> {
                     if (comments!.isNotEmpty)
                       Column(
                         children: comments!.map((comment) {
-                          double remind =
-                              (comment.avg! - comment.avg!.toInt()).toDouble();
+                          double remind = (comment.avg! - comment.avg!.toInt())
+                              .toDouble();
 
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -601,14 +591,12 @@ class _ProductScreenState extends State<ProductScreen> {
                               Row(
                                 children: [
                                   CircleAvatar(
-                                    backgroundColor:
-                                        Theme.of(context).primaryColor,
+                                    backgroundColor: Theme.of(
+                                      context,
+                                    ).primaryColor,
                                     radius: 22,
                                     child: Center(
-                                      child: Icon(
-                                        Iconsax.frame_bold,
-                                        size: 30,
-                                      ),
+                                      child: Icon(Iconsax.frame_bold, size: 30),
                                     ),
                                   ),
                                   SizedBox(width: 14),
@@ -632,57 +620,56 @@ class _ProductScreenState extends State<ProductScreen> {
                                           color: index <= comment.avg!
                                               ? Colors.amber
                                               : index <= comment.avg! + 1
-                                                  ? remind > 0
-                                                      ? Colors.amber.withAlpha(
-                                                          (255 * remind)
-                                                              .toInt())
-                                                      : Colors.grey.shade200
-                                                  : Colors.grey.shade200,
+                                              ? remind > 0
+                                                    ? Colors.amber.withAlpha(
+                                                        (255 * remind).toInt(),
+                                                      )
+                                                    : Colors.grey.shade200
+                                              : Colors.grey.shade200,
                                         ),
                                     ],
                                   ),
                                   SizedBox(width: 10),
                                   Text(
-                                    strToJalaliDate(comment.registerTime!)
-                                        .formatShortDate()
-                                        .replaceAll(' ,', ''),
-                                  )
+                                    strToJalaliDate(
+                                      comment.registerTime!,
+                                    ).formatShortDate().replaceAll(' ,', ''),
+                                  ),
                                 ],
                               ),
-                              if(comment.content != null)
+                              if (comment.content != null)
                                 Text(
-                                '${comment.content}',
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w500,
+                                  '${comment.content}',
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
-                              ),
                               if (comment.isReply ?? false)
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
                                     GestureDetector(
-                                        onTap: () async {
-                                          int index =
-                                              comments!.indexOf(comment);
-                                          comments![index].isReply = null;
+                                      onTap: () async {
+                                        int index = comments!.indexOf(comment);
+                                        comments![index].isReply = null;
 
-                                          comments![index].answers =
-                                              await getCommentOfProductInfo(
-                                            context: context,
-                                            code: comment.code!,
-                                          );
-                                          print(comments![index].answers);
-                                          setState(() {});
-                                        },
-                                        child: Text(
-                                          'دیدن پاسخ ها',
-                                          style: TextStyle(
-                                            color:
-                                                Theme.of(context).primaryColor,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ))
+                                        comments![index].answers =
+                                            await getCommentOfProductInfo(
+                                              context: context,
+                                              code: comment.code!,
+                                            );
+                                        print(comments![index].answers);
+                                        setState(() {});
+                                      },
+                                      child: Text(
+                                        'دیدن پاسخ ها',
+                                        style: TextStyle(
+                                          color: Theme.of(context).primaryColor,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               if (comment.isReply == null &&
@@ -748,8 +735,9 @@ class _ProductScreenState extends State<ProductScreen> {
                                         setState(() {});
                                         comments![index] =
                                             await likeCommentOfProduct(
-                                                context: context,
-                                                code: comment.code!);
+                                              context: context,
+                                              code: comment.code!,
+                                            );
 
                                         setState(() {});
                                       }
@@ -766,9 +754,7 @@ class _ProductScreenState extends State<ProductScreen> {
                                   SizedBox(width: 3),
                                   Text(
                                     '${comment.like}',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                    ),
+                                    style: TextStyle(fontSize: 16),
                                   ),
                                   SizedBox(width: 10),
                                   GestureDetector(
@@ -786,8 +772,9 @@ class _ProductScreenState extends State<ProductScreen> {
                                         setState(() {});
                                         comments![index] =
                                             await disLikeCommentOfProduct(
-                                                context: context,
-                                                code: comment.code!);
+                                              context: context,
+                                              code: comment.code!,
+                                            );
 
                                         setState(() {});
                                       }
@@ -804,9 +791,7 @@ class _ProductScreenState extends State<ProductScreen> {
                                   SizedBox(width: 3),
                                   Text(
                                     '${comment.disLike}',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                    ),
+                                    style: TextStyle(fontSize: 16),
                                   ),
                                   Spacer(),
                                   GestureDetector(
@@ -820,21 +805,18 @@ class _ProductScreenState extends State<ProductScreen> {
                                     },
                                     child: Row(
                                       children: [
-                                        Icon(
-                                          Iconsax.path_outline,
-                                          size: 20,
-                                        ),
+                                        Icon(Iconsax.path_outline, size: 20),
                                         SizedBox(width: 5),
-                                        Text(''
-                                            'ارسال پاسخ')
+                                        Text(
+                                          ''
+                                          'ارسال پاسخ',
+                                        ),
                                       ],
                                     ),
                                   ),
                                 ],
                               ),
-                              SizedBox(
-                                height: 10,
-                              )
+                              SizedBox(height: 10),
                             ],
                           );
                         }).toList(),
@@ -912,9 +894,7 @@ class _ProductScreenState extends State<ProductScreen> {
                             },
                             child: Text(
                               'دیدن تمام نظرات',
-                              style: TextStyle(
-                                fontSize: 18,
-                              ),
+                              style: TextStyle(fontSize: 18),
                             ),
                           ),
                         ),
@@ -923,11 +903,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 ],
               ),
             ),
-            Divider(
-              height: 40,
-              thickness: 0.5,
-              color: Colors.grey,
-            ),
+            Divider(height: 40, thickness: 0.5, color: Colors.grey),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
@@ -966,14 +942,17 @@ class _ProductScreenState extends State<ProductScreen> {
                                 smoothness: 1,
                                 child: Image.network(
                                   '${Urls.baseUrl}${info?.representative?.logo}',
-                                  errorBuilder: (BuildContext context,
-                                      Object exception,
-                                      StackTrace? stackTrace) {
-                                    return Image.asset(
-                                      'assets/icon/icon.png',
-                                      fit: BoxFit.cover,
-                                    );
-                                  },
+                                  errorBuilder:
+                                      (
+                                        BuildContext context,
+                                        Object exception,
+                                        StackTrace? stackTrace,
+                                      ) {
+                                        return Image.asset(
+                                          'assets/icon/icon.png',
+                                          fit: BoxFit.cover,
+                                        );
+                                      },
                                   fit: BoxFit.cover,
                                 ),
                               ),
@@ -995,16 +974,14 @@ class _ProductScreenState extends State<ProductScreen> {
                                   children: [
                                     Text(
                                       '${info?.brand?.name ?? '...'}',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                      ),
+                                      style: TextStyle(fontSize: 14),
                                     ),
                                     SizedBox(width: 3),
                                     Icon(
                                       Iconsax.verify_bold,
                                       color: Theme.of(context).primaryColor,
                                       size: 20,
-                                    )
+                                    ),
                                   ],
                                 ),
                                 Text.rich(
@@ -1028,7 +1005,7 @@ class _ProductScreenState extends State<ProductScreen> {
                                   ),
                                 ),
                               ],
-                            )
+                            ),
                           ],
                         ),
                       ),
@@ -1054,8 +1031,9 @@ class _ProductScreenState extends State<ProductScreen> {
                           text:
                               ' قیمت، کیفیت، تنوع، مشتری مداری و خدمات پس از فروش ',
                           style: TextStyle(
-                              color: Theme.of(context).primaryColor,
-                              fontWeight: FontWeight.w500),
+                            color: Theme.of(context).primaryColor,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ],
                     ),
@@ -1067,8 +1045,9 @@ class _ProductScreenState extends State<ProductScreen> {
                         Expanded(
                           child: FilledButton(
                             style: FilledButton.styleFrom(
-                              backgroundColor:
-                                  Theme.of(context).colorScheme.primary,
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.primary,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(30),
                               ),
@@ -1079,9 +1058,7 @@ class _ProductScreenState extends State<ProductScreen> {
                             },
                             child: Text(
                               'ثبت نظر',
-                              style: TextStyle(
-                                fontSize: 16,
-                              ),
+                              style: TextStyle(fontSize: 16),
                             ),
                           ),
                         ),
